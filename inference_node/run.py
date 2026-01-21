@@ -240,6 +240,10 @@ def results_summary(hours: int = 24):
     }
 
 
-@app.get("/", response_class=HTMLResponse)
-def serve_dashboard():
+@app.get("/")                      # root -> index.html
+def root():
+    return FileResponse(FRONTEND_DIR / "index.html")
+
+@app.get("/dashboard.html")        # explicit dashboard route
+def dashboard():
     return FileResponse(FRONTEND_DIR / "dashboard.html")

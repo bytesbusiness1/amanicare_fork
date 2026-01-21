@@ -3,192 +3,461 @@
 
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Amanicare — Abnormal Lab Flags</title>
+  <link rel="icon" href="data:;base64,="> <!-- silence favicon 404 -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
+    :root {
+      --accent: #0d6efd;
+      --card-max: 920px;
+    }
+
+    body {
+      background: #f4f6f8;
+      -webkit-font-smoothing: antialiased;
+      color: #222;
+    }
+
+    .app-header {
+      background: white;
+      box-shadow: 0 1px 6px rgba(20,20,30,0.06);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+    }
+
+    .app-card {
+      max-width: var(--card-max);
+      margin: 14px auto;
+      border: 0;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(20,20,30,0.06);
+    }
+
+    h2 { margin-bottom: 0.25rem; }
+
+    .small-muted { color: #6c757d; font-size: .92rem; }
+
     .badge-normal {
       background: #198754;
       color: white;
+      padding: .35rem .6rem;
+      border-radius: .45rem;
+      font-size: .9rem;
     }
 
-    /* green */
     .badge-abnormal {
       background: #dc3545;
       color: white;
-    }
-
-    /* red */
-    .explain-table td,
-    .explain-table th {
-      vertical-align: middle;
-    }
-
-    .small-muted {
-      color: #666;
+      padding: .35rem .6rem;
+      border-radius: .45rem;
       font-size: .9rem;
     }
+
+    pre.payload {
+      background: #f8f9fa;
+      padding: 8px;
+      border-radius: 6px;
+      white-space: pre-wrap;
+      max-height: 180px;
+      overflow: auto;
+    }
+
+    /* responsive form grid */
+    .form-grid { gap: 0.6rem; }
+    @media (min-width: 768px) {
+      .form-grid { gap: 0.85rem; }
+    }
+
+    /* Result card tweaks */
+    .explain-row { border-bottom: 1px solid rgba(0,0,0,0.04); padding: .6rem 0; }
+    .explain-feature { font-weight: 600; }
+    .explain-meta { color: #6c757d; font-size: .88rem; }
+
+    /* On small screens show explanation stacked */
+    @media (max-width: 575px) {
+      .explain-table { display: none; }
+      .explain-list { display: block; }
+    }
+    @media (min-width: 576px) {
+      .explain-table { display: table; width:100%; }
+      .explain-list { display: none; }
+    }
+
+    /* Floating dashboard button for mobile */
+    .fab-dashboard {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(13,110,253,0.18);
+      z-index: 70;
+      background: var(--accent);
+      color: white;
+      border: none;
+    }
+
+    .visually-hidden { position: absolute !important; height: 1px; width: 1px; overflow: hidden; clip: rect(1px,1px,1px,1px); white-space: nowrap; border: 0; padding: 0; margin: -1px; }
+
+    main.container { padding-left: 14px; padding-right: 14px; }
   </style>
 </head>
 
-<body class="container py-4">
-  <h2>Amanicare — Abnormal Lab Flags</h2>
-  <p class="small-muted">Privacy-preserving triage: flags abnormal lab patterns for rapid review (NOT a diagnosis).</p>
+<body>
 
-  <div class="card p-3 mb-3" style="max-width:900px">
-    <div class="row g-2">
-      <div class="col-md-3">
-        <label class="form-label">Glucose (mg/dL)</label>
-        <input id="glucose" class="form-control" value="95" type="number">
-      </div>
-      <div class="col-md-3">
-        <label class="form-label">Hemoglobin (g/dL)</label>
-        <input id="hemoglobin" class="form-control" value="14" type="number">
-      </div>
-      <div class="col-md-3">
-        <label class="form-label">WBC (x10^9/L)</label>
-        <input id="wbc" class="form-control" value="7" type="number">
-      </div>
-      <div class="col-md-3">
-        <label class="form-label">Creatinine (mg/dL)</label>
-        <input id="creatinine" class="form-control" value="1.0" step="0.1" type="number">
+  <!-- Header -->
+  <header class="app-header py-2 mb-3">
+    <div class="container d-flex align-items-center justify-content-between" style="max-width:var(--card-max);">
+      <div class="d-flex align-items-center gap-3">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden>
+          <rect width="24" height="24" rx="6" fill="var(--accent)"></rect>
+          <text x="50%" y="54%" fill="white" font-size="12" font-weight="700" text-anchor="middle" alignment-baseline="middle">A</text>
+        </svg>
+        <div>
+          <div style="font-weight:600">Amanicare</div>
+          <div class="small-muted">Abnormal lab flags — triage tool</div>
+        </div>
       </div>
 
-      <div class="col-md-3">
-        <label class="form-label">BUN (mg/dL)</label>
-        <input id="bun" class="form-control" value="14" type="number">
-      </div>
-      <div class="col-md-3">
-        <label class="form-label">CRP (mg/L)</label>
-        <input id="crp" class="form-control" value="3" type="number">
-      </div>
-      <div class="col-md-3">
-        <label class="form-label">HbA1c (%)</label>
-        <input id="hba1c" class="form-control" value="5.4" step="0.1" type="number">
-      </div>
-
-      <div class="col-12 mt-2">
-        <button id="btn" class="btn btn-primary">Check result</button>
-        <span id="spinner" class="ms-3" style="display:none">⏳ Checking…</span>
+      <div class="d-flex align-items-center gap-2">
+        <a href="/dashboard.html" class="btn btn-outline-primary d-none d-md-inline" role="button" aria-label="Open dashboard">Open Dashboard</a>
+        <a href="/dashboard.html" class="btn btn-primary d-md-none" role="button" aria-label="Open dashboard (mobile)">Dashboard</a>
       </div>
     </div>
-  </div>
+  </header>
 
-  <div id="resultCard" class="card p-3" style="max-width:900px; display:none">
-    <div class="d-flex justify-content-between align-items-center">
+  <!-- Main card -->
+  <main class="card app-card p-3 container" style="max-width:var(--card-max);" role="main">
+    <div class="mb-2">
+      <h2 class="mb-1">Abnormal Lab Flags</h2>
+      <p class="small-muted mb-0">Privacy-preserving triage: flags abnormal lab patterns for rapid review (NOT a diagnosis).</p>
+    </div>
+
+    <!-- Input form -->
+    <section class="card p-3 mt-3" aria-labelledby="labFormTitle">
+      <div id="labFormTitle" class="visually-hidden">Lab values</div>
+      <form id="labForm" class="row form-grid g-2">
+        <div class="col-12 col-sm-6 col-md-3">
+          <label class="form-label" for="glucose">Glucose (mg/dL)</label>
+          <input id="glucose" class="form-control" value="95" type="number" inputmode="decimal" min="0" aria-label="Glucose">
+        </div>
+        <div class="col-12 col-sm-6 col-md-3">
+          <label class="form-label" for="hemoglobin">Hemoglobin (g/dL)</label>
+          <input id="hemoglobin" class="form-control" value="14" type="number" inputmode="decimal" min="0" aria-label="Hemoglobin">
+        </div>
+        <div class="col-12 col-sm-6 col-md-3">
+          <label class="form-label" for="wbc">WBC (x10⁹/L)</label>
+          <input id="wbc" class="form-control" value="7" type="number" inputmode="decimal" min="0" aria-label="White blood cell count">
+        </div>
+        <div class="col-12 col-sm-6 col-md-3">
+          <label class="form-label" for="creatinine">Creatinine (mg/dL)</label>
+          <input id="creatinine" class="form-control" value="1.0" step="0.1" type="number" inputmode="decimal" min="0" aria-label="Creatinine">
+        </div>
+
+        <div class="col-12 col-sm-6 col-md-3">
+          <label class="form-label" for="bun">BUN (mg/dL)</label>
+          <input id="bun" class="form-control" value="14" type="number" inputmode="decimal" min="0" aria-label="Blood urea nitrogen">
+        </div>
+        <div class="col-12 col-sm-6 col-md-3">
+          <label class="form-label" for="crp">CRP (mg/L)</label>
+          <input id="crp" class="form-control" value="3" type="number" inputmode="decimal" min="0" aria-label="C reactive protein">
+        </div>
+        <div class="col-12 col-sm-6 col-md-3">
+          <label class="form-label" for="hba1c">HbA1c (%)</label>
+          <input id="hba1c" class="form-control" value="5.4" step="0.1" type="number" inputmode="decimal" min="0" aria-label="Hemoglobin A one C">
+        </div>
+
+        <div class="col-12 mt-2 d-flex gap-2">
+          <!-- Primary button contains spinner element and text span so IDs exist -->
+          <button id="btn" type="button" class="btn btn-primary flex-grow-1" aria-live="polite" aria-label="Check result">
+            <span id="btnSpinner" class="spinner-border spinner-border-sm visually-hidden" role="status" aria-hidden="true"></span>
+            <span id="btnText" class="ms-2">Check result</span>
+          </button>
+
+          <!-- reset button -->
+          <button id="btnReset" type="button" class="btn btn-outline-secondary" aria-label="Reset values">Reset</button>
+
+          <!-- legacy spinner (kept for compatibility) -->
+          <span id="spinner" class="ms-3" style="display:none">⏳ Checking…</span>
+        </div>
+      </form>
+    </section>
+
+    <!-- Result area - initially hidden via inline style (so JS can reliably show it) -->
+    <section id="resultCard" class="card p-3 mt-3" aria-live="polite" style="display:none;">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <h5 id="verdict" class="mb-1"></h5>
+          <div id="meta" class="small-muted"></div>
+        </div>
+
+        <div class="text-end">
+          <div id="scoreBox" class="small-muted"></div>
+          <div id="isoBox" class="small-muted"></div>
+        </div>
+      </div>
+
+      <hr>
+
       <div>
-        <h5 id="verdict" class="m-0"></h5>
-        <div class="small-muted" id="meta"></div>
+        <h6 class="mb-2">Top contributing features</h6>
+
+        <!-- desktop/table view -->
+        <table class="table table-sm explain-table mb-0">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Value</th>
+              <th>z-score</th>
+            </tr>
+          </thead>
+          <tbody id="explainBody"></tbody>
+        </table>
+
+        <!-- mobile/stacked view (exists and is used by script) -->
+        <div id="explainList" class="explain-list mt-1"></div>
       </div>
-      <div class="text-end">
-        <div id="scoreBox" class="small-muted"></div>
-        <div id="isoBox" class="small-muted"></div>
-      </div>
-    </div>
 
-    <hr>
+      <hr>
 
-    <div>
-      <h6>Top contributing features</h6>
-      <table class="table table-sm explain-table">
-        <thead>
-          <tr>
-            <th>Feature</th>
-            <th>Value</th>
-            <th>z-score</th>
-          </tr>
-        </thead>
-        <tbody id="explainBody"></tbody>
-      </table>
-    </div>
+      <div class="small-muted">Prediction id: <span id="predId"></span> &nbsp; timestamp: <span id="predTs"></span></div>
+    </section>
 
-    <div class="small-muted">Prediction id: <span id="predId"></span> &nbsp; timestamp: <span id="predTs"></span></div>
-  </div>
+    <div id="errorBox" class="alert alert-danger mt-3" style="display:none;"></div>
 
-  <div id="errorBox" class="alert alert-danger mt-3" style="display:none;max-width:900px"></div>
+    <div class="small-muted mt-3">Note: this tool is for triage and demonstration. Not a diagnostic tool.</div>
+  </main>
+
+  <!-- Floating dashboard shortcut for mobile -->
+  <button id="fab" class="fab-dashboard d-sm-none" title="Open dashboard" aria-label="Open dashboard">
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16" aria-hidden>
+      <path d="M8 .5l6 5V15a1 1 0 0 1-1 1h-3V9H6v7H3a1 1 0 0 1-1-1V5.5l6-5z"/>
+    </svg>
+  </button>
 
   <script>
-    const API_URL = "http://127.0.0.1:8001/predict"; // change if your inference node runs elsewhere
+    // Relative endpoint so the page works when served from the same FastAPI host
+    const API_URL = "/predict";
 
+    // shorthand
+    const qs = id => document.getElementById(id);
+    // show/hide explicitly set inline display so CSS rules don't block us
+    const show = el => { if (!el) return; el.style.display = 'block'; };
+    const hide = el => { if (!el) return; el.style.display = 'none'; };
+
+    // robust loading UI: toggles both btnSpinner (new) and legacy spinner (old)
     function setLoading(isLoading) {
-      document.getElementById("btn").disabled = isLoading;
-      document.getElementById("spinner").style.display = isLoading ? "inline" : "none";
+      const spinner = qs('btnSpinner');
+      const legacy = qs('spinner');
+      const btn = qs('btn');
+      if (spinner) {
+        if (isLoading) spinner.classList.remove('visually-hidden'); else spinner.classList.add('visually-hidden');
+      }
+      if (legacy) legacy.style.display = isLoading ? 'inline' : 'none';
+      if (btn) btn.disabled = !!isLoading;
     }
 
     function showError(msg) {
-      const el = document.getElementById("errorBox");
-      el.style.display = "block";
-      el.innerText = (msg && msg.toString()) || "Unknown error";
+      const el = qs('errorBox');
+      if (!el) return;
+      el.style.display = 'block';
+      if (typeof msg === 'object') el.textContent = JSON.stringify(msg, null, 2);
+      else el.textContent = String(msg);
+      console.error('User-visible error:', msg);
     }
 
     function clearError() {
-      const el = document.getElementById("errorBox");
-      el.style.display = "none";
-      el.innerText = "";
+      const el = qs('errorBox');
+      if (!el) return;
+      el.style.display = 'none';
+      el.textContent = '';
     }
 
-    function renderResult(json) {
-      document.getElementById("resultCard").style.display = "block";
-      document.getElementById("predId").innerText = json.id || "";
-      document.getElementById("predTs").innerText = json.ts || "";
-      // verdict badge
-      const verdict = json.anomaly ? "Abnormal" : "Normal";
-      const badgeClass = json.anomaly ? "badge-abnormal" : "badge-normal";
-      document.getElementById("verdict").innerHTML = `<span class="badge ${badgeClass}">${verdict}</span>`;
-      document.getElementById("meta").innerText = json.iso_anomaly ? "IsolationForest also flagged this sample." : "IsolationForest did not flag this sample.";
+    function formatTimestamp(ts) {
+      if (!ts) return '';
+      try { return new Date(ts).toLocaleString(); } catch (e) { return ts; }
+    }
 
-      document.getElementById("scoreBox").innerText = `Model score: ${(json.score || 0).toFixed(3)}`;
-      document.getElementById("isoBox").innerText = `Iso score: ${(json.iso_score || 0).toFixed(3)}`;
+    // normalize common server field names into our view model
+    function normalizeResponse(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const result = {};
+      result.id = raw.id || raw.prediction_id || raw.predId || raw.uuid || raw.uid || "";
+      result.ts = raw.ts || raw.timestamp || raw.time || raw.created_at || "";
+      result.anomaly = (typeof raw.anomaly === 'boolean') ? raw.anomaly
+        : (typeof raw.is_anomaly === 'boolean') ? raw.is_anomaly
+        : (raw.anomaly_flag === 1 || raw.anomaly_flag === "1") ? true
+        : !!raw.anomaly;
+      result.iso_anomaly = raw.iso_anomaly || raw.isoFlag || raw.isolation_flag || raw.isolation_anomaly || false;
+      result.score = (raw.score !== undefined) ? raw.score : (raw.model_score !== undefined ? raw.model_score : 0);
+      result.iso_score = (raw.iso_score !== undefined) ? raw.iso_score : (raw.isoScore !== undefined ? raw.isoScore : 0);
+      result.explanation = raw.explanation || raw.explanations || raw.top_features || [];
+      result._raw = raw;
+      return result;
+    }
 
-      // explanation table
-      const tbody = document.getElementById("explainBody");
-      tbody.innerHTML = "";
-      if (Array.isArray(json.explanation) && json.explanation.length) {
-        json.explanation.forEach(row => {
-          const tr = document.createElement("tr");
-          tr.innerHTML = `<td>${row.feature}</td><td>${row.value}</td><td>${row.z}</td>`;
-          tbody.appendChild(tr);
+    function renderResultNormalized(json) {
+      if (!json || typeof json !== 'object') {
+        showError('Invalid result object: ' + JSON.stringify(json));
+        return;
+      }
+
+      const normalized = normalizeResponse(json);
+      if (!normalized) { showError('Could not normalize server response'); return; }
+
+      clearError();
+      show(qs('resultCard')); // explicit display
+
+      qs('predId').textContent = normalized.id || '';
+      qs('predTs').textContent = formatTimestamp(normalized.ts || new Date().toISOString());
+
+      const verdictText = normalized.anomaly ? 'Abnormal' : 'Normal';
+      const badgeClass = normalized.anomaly ? 'badge-abnormal' : 'badge-normal';
+      qs('verdict').innerHTML = `<span class="${badgeClass}">${verdictText}</span>`;
+      qs('meta').textContent = normalized.iso_anomaly ? 'IsolationForest also flagged this sample.' : 'IsolationForest did not flag this sample.';
+
+      qs('scoreBox').textContent = `Model score: ${(normalized.score || 0).toFixed(3)}`;
+      qs('isoBox').textContent = `Iso score: ${(normalized.iso_score || 0).toFixed(3)}`;
+
+      // explanation desktop table and mobile stack
+      const tbody = qs('explainBody'); if (tbody) tbody.innerHTML = '';
+      const list = qs('explainList'); if (list) list.innerHTML = '';
+
+      if (Array.isArray(normalized.explanation) && normalized.explanation.length) {
+        normalized.explanation.forEach(r => {
+          let feature = r.feature || r.name || (Array.isArray(r) ? r[0] : '');
+          let value = (r.value !== undefined) ? r.value : (Array.isArray(r) ? r[1] : '');
+          let z = (r.z !== undefined) ? r.z : (r.z_score !== undefined ? r.z_score : (Array.isArray(r) ? r[2] : ''));
+
+          if (tbody) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>${feature}</td><td>${value}</td><td>${z}</td>`;
+            tbody.appendChild(tr);
+          }
+
+          if (list) {
+            const item = document.createElement('div');
+            item.className = 'explain-row';
+            item.innerHTML = `
+              <div class="d-flex justify-content-between">
+                <div class="explain-feature">${feature}</div>
+                <div class="explain-meta">z ${z}</div>
+              </div>
+              <div class="small-muted mt-1">Value: ${value}</div>
+            `;
+            list.appendChild(item);
+          }
         });
       } else {
-        tbody.innerHTML = `<tr><td colspan="3" class="small-muted">No explanation available</td></tr>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="3" class="small-muted">No explanation available</td></tr>`;
+        if (list) list.innerHTML = `<div class="small-muted">No explanation available</div>`;
       }
+
+      // persist raw for quick reload demo
+      try { localStorage.setItem('amanicare-last', JSON.stringify(normalized._raw)); } catch (e) { /* ignore */ }
     }
 
     async function checkLab() {
       clearError();
       setLoading(true);
-      // build payload using the exact feature names your model expects
+
       const payload = {
-        glucose: parseFloat(document.getElementById("glucose").value) || 0,
-        hemoglobin: parseFloat(document.getElementById("hemoglobin").value) || 0,
-        wbc: parseFloat(document.getElementById("wbc").value) || 0,
-        creatinine: parseFloat(document.getElementById("creatinine").value) || 0,
-        bun: parseFloat(document.getElementById("bun").value) || 0,
-        crp: parseFloat(document.getElementById("crp").value) || 0,
-        hba1c: parseFloat(document.getElementById("hba1c").value) || 0
+        glucose: parseFloat(qs('glucose').value) || 0,
+        hemoglobin: parseFloat(qs('hemoglobin').value) || 0,
+        wbc: parseFloat(qs('wbc').value) || 0,
+        creatinine: parseFloat(qs('creatinine').value) || 0,
+        bun: parseFloat(qs('bun').value) || 0,
+        crp: parseFloat(qs('crp').value) || 0,
+        hba1c: parseFloat(qs('hba1c').value) || 0
       };
+
+      console.log('[AMANICARE] POST', API_URL, payload);
 
       try {
         const res = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
+
         if (!res.ok) {
-          const txt = await res.text();
-          throw new Error(`HTTP ${res.status}: ${txt}`);
+          const text = await res.text().catch(() => '[no text]');
+          showError(`Server returned HTTP ${res.status}: ${text}`);
+          console.error('[AMANICARE] server error response:', res.status, text);
+          return;
         }
-        const j = await res.json();
-        renderResult(j);
+
+        const rawText = await res.text();
+        let parsed;
+        try {
+          parsed = JSON.parse(rawText);
+        } catch (e) {
+          showError('Server returned non-JSON response. See console.');
+          console.warn('[AMANICARE] non-JSON response:', rawText);
+          showError(rawText);
+          return;
+        }
+
+        console.log('[AMANICARE] parsed response:', parsed);
+        renderResultNormalized(parsed);
+
       } catch (err) {
-        showError(err.message || err);
-        console.error("Prediction error:", err);
+        showError('Network or fetch error: ' + (err.message || err));
+        console.error('[AMANICARE] fetch error', err);
       } finally {
         setLoading(false);
       }
     }
 
-    document.getElementById("btn").addEventListener("click", checkLab);
+    // reset / load persisted
+    function resetForm() {
+      qs('glucose').value = 95;
+      qs('hemoglobin').value = 14;
+      qs('wbc').value = 7;
+      qs('creatinine').value = 1.0;
+      qs('bun').value = 14;
+      qs('crp').value = 3;
+      qs('hba1c').value = 5.4;
+      clearError();
+      hide(qs('resultCard'));
+    }
+
+    function loadPersisted() {
+      try {
+        const raw = localStorage.getItem('amanicare-last');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed) renderResultNormalized(parsed);
+      } catch (e) { /* ignore */ }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // event bindings - these IDs exist in the HTML above
+      const btn = qs('btn'); if (btn) btn.addEventListener('click', checkLab);
+      const reset = qs('btnReset'); if (reset) reset.addEventListener('click', resetForm);
+      const fab = qs('fab'); if (fab) fab.addEventListener('click', () => { window.location.href = '/dashboard.html'; });
+      // allow Enter key to submit
+      const form = qs('labForm'); if (form) form.addEventListener('submit', (ev) => { ev.preventDefault(); checkLab(); });
+
+      loadPersisted();
+
+      // quick DOM verification
+      const required = ['btn', 'btnSpinner', 'btnText', 'btnReset', 'explainBody', 'explainList', 'resultCard'];
+      const missing = required.filter(id => !document.getElementById(id));
+      if (missing.length) {
+        console.warn('[AMANICARE] Missing DOM IDs (expected):', missing);
+      } else {
+        console.log('[AMANICARE] DOM verification OK');
+      }
+    });
   </script>
+
 </body>
 
 </html>

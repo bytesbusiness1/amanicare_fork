@@ -13,6 +13,8 @@ results.db
 frontend/npm
 frontend/cls
 frontend/package-lock.json
+frontend/dashboard_backup.html
+frontend/index_backup.html
 
 # not part of app core logic
 show_predictions.py
@@ -32,6 +34,3 @@ __pycache__/
 
 # misc
 .env
-
-
-
